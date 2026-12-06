@@ -1,6 +1,6 @@
 # 外贸 B2B On-page SEO Skill
 
-群鱼学院 · `v2.14.0` · `$b2b-seo-onpage`
+群鱼学院 · `v2.15.0` · `$b2b-seo-onpage`
 
 把已经分给某页的采购关键词，落实到搜索标题、首屏和各节内容。适合产品集合页、型号详情页、工厂首页、能力页和应用方案页。你可以只改一个标题，也可以按工作台安排整页或整站优化。
 
@@ -10,11 +10,11 @@
 
 ```text
 请用 $skill-installer 安装群鱼学院的外贸 B2B On-page SEO Skill。
-https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.14.0/skills/b2b-seo-onpage
-请核对版本是 2.14.0，安装完成后告诉我如何调用。此次只安装。
+https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.15.0/skills/b2b-seo-onpage
+请核对版本是 2.15.0，安装完成后告诉我如何调用。此次只安装。
 ```
 
-离线安装时，下载并解压 ZIP，把整个 `b2b-seo-onpage` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-onpage` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.14.0/b2b-seo-onpage-2.14.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.14.0/b2b-seo-onpage-2.14.0.zip.sha256)
+离线安装时，下载并解压 ZIP，把整个 `b2b-seo-onpage` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-onpage` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.15.0/b2b-seo-onpage-2.15.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.15.0/b2b-seo-onpage-2.15.0.zip.sha256)
 
 本 Skill 可独立安装。处理脚本使用 Python 3.11 或更新版本的标准库。搜索和竞品实访可使用当前环境中获准访问的浏览器及已有数据；实际保存 WordPress 内容时，使用该站自己的 WordPress Builder Harness 和相应编辑权限。
 
@@ -22,13 +22,16 @@ https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.14.0/skills/b2b-seo-onpa
 
 ## 做独立小语种站时
 
-先完成英文站。用[小语种市场与建站规划](https://github.com/QunYu-Academy/b2b-seo-local-market)在独立目标站项目里核对当地四类原表和已采用的工作台，再交给本 Skill。英文页用于核对产品事实。请检查目标站地址，按该站勾选的「做 SEO」逐页优化标题、正文和询盘提示。德语 `Maße` 和 `Masse` 分开处理，连写的采购词也要有企业资料支持。
+英文站完成后，用[小语种市场与建站规划](https://github.com/QunYu-Academy/b2b-seo-local-market)在新项目做好已译站 A。由[网站架构](https://github.com/QunYu-Academy/b2b-seo-site-architecture)根据当地四类原表交需求 B，融合成唯一采用版 C。先按差异修改结构并回读，再使用本 Skill。已译且结构合适的原页可只选 SEO。
 
 ```text
-用 $b2b-seo-onpage 读取当前德国站已采用的工作台，只处理勾选「做 SEO」的页面。
-先列出目标网址和页号，用德国原词和供货证据写德语稿，另附中文审阅说明。
-本轮只交稿，保留英文站原样。
+请用 $b2b-seo-onpage 在德国站读当前采用版 C、差异报告与重构回读，列出本轮已选 SEO 的页面。
+先示范一页。读它的主词、词号、模块和相邻页边界。用 01 补德语说法，02 选可比同行，
+03 查具体排名网址的词，04 查该页覆盖，打开同类实页，再核本厂供货证据。
+给出原文、依据、取舍、德语稿、中文理由和页面落点。换主词或改页型的建议退回网站架构。
 ```
+
+Codex 先在 `site-queue`、再在逐页 `architecture-page` 命令上使用同一份 `--fusion` 差异报告。改过采用版或选页后重新读取。[逐页取词、查竞品和验收](skills/b2b-seo-onpage/references/commercial-page-workflow.md#page-evidence)
 
 ## 开始前准备什么
 

@@ -1,8 +1,8 @@
 ---
 name: b2b-seo-onpage
-description: 按网站架构工作台的 SEO 选择优化外贸 B2B 独立站的整站或指定 URL。按词库、竞品排名页和采购属性研究重写商业页 Title、H1、分节与正文，通过 WordPress Builder Harness 在获准的本地或线上目标保存并回读。
+description: 按网站架构工作台的 SEO 选择或小语种站重构后的采用版 C 优化外贸 B2B 独立站的整站或指定 URL。按词库、竞品排名页和采购属性研究重写商业页 Title、H1、分节与正文，通过 WordPress Builder Harness 在获准的本地或线上目标保存并回读。
 metadata:
-  version: "2.14.0"
+  version: "2.15.0"
 ---
 
 # 外贸 B2B 网站 On-page SEO
@@ -10,6 +10,10 @@ metadata:
 从已采用的网站架构工作台接过每页主词、分组、模块与字段，用清洗词库和可比同行查漏词，给出实际页面稿。原表用于追溯与补缺。用户有完整优化和实施授权时，在同一任务内通过 `wordpress-builder` 完成内容写入和前台回读。[WordPress 协作与实施](references/wordpress-harness-handoff.md)
 
 ## 已完成英文站，接手独立目标语站
+
+在目标语项目内先运行 `site-queue --fusion`，按选中的每个页号再运行 `architecture-page --fusion`。按[本页选词与四类资料复查](references/commercial-page-workflow.md#page-evidence)拿本页记录、当地意图、分词去向、对照网址和产品证据。先给一页可审阅的原文与改稿，再按授权继续同批。跨页换主词、拆页或并页交回同一架构工作台。
+
+全量翻译 A 的基础标题和正文属于原稿，不自动标成已优化。先读当地规划 B 与已采用的 C 的差异报告，确认结构已按本轮范围处理，复核最终目标记录和网址。标准流程使用[增量重构后的队列](references/commercial-page-workflow.md#local-market)的 `--fusion` 校验。结构无变化的已有页也可只选 SEO。没有独立当地证据的词标待核，未核实不得填写指标。保留用户明确指定的单页或仅交稿范围。
 
 读取当前项目的市场、语言和已采用的目标站工作台 C，核对域名或预览映射、页号、版本和 SEO 选择。需要英文站交接、当地四份数据或取舍时，回到 `b2b-seo-local-market`。英文来源 URL 只供核对产品事实，禁止把英文页当成本次写入目标。当地页面草案 B 不能代替已采用版。只有建页任务时交 Builder，已有页单独优化仍可沿用原有入口。
 

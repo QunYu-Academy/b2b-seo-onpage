@@ -67,7 +67,39 @@ python3 onpage.py compare --plan plan.json --after after/page-evidence.json \
 正式工作台用[共享写回流程](workbench-progress.md)记录对应版本和页面的实际结果，包括现有正文已核对、改稿已保存，以及发布后已回读。把每页的实际结果也写回本轮 `site-queue.csv`。`progress` 使用 `drafted`、`saved`、`verified` 或 `blocked`；`cms_record` 记录对象类型和 ID，后两列分别引用后台及前台回读。只有同一版本已保存并在目标环境读回，才标记 `verified`。线上首次建页按用户授权的范围处理。规划了但站上尚无记录且只授权优化现有页时，交出可用稿并记明原因。重试从已有队列继续，先检查原记录和上次回执，避免重复建页或覆盖刚发生的编辑。
 
 <a id="local-market"></a>
+
 ## 目标语商业页
+
+<a id="page-evidence"></a>
+### 从 C 的一个页号找到本页能用的词
+
+按本轮结构任务核验实际网址与内容。新建页须有可读的目标记录，保留页检查原记录。可先整理待建页的文案，标明尚未实施。以下命令由 Codex 在目标项目根运行，替换路径与真实页号，使用新的输出目录。
+
+```sh
+python3 "<On-page>/scripts/onpage.py" site-queue --project-root . --fusion C-差异.json --out SEO-本轮
+python3 "<On-page>/scripts/onpage.py" architecture-page --project-root . --fusion C-差异.json --page-id C01 --out SEO-本轮/C01
+```
+
+前者生成 `site-queue.csv` 和 `fusion-scope.json`。后者在 `architecture-page.json` 的 `fusion.page` 带出本页复用记录、B 需求与依据，`page` 与 `keyword_decisions` 提供最终页和逐词去向，`project_context` 中有可取得的模块、可比页面、整页流量和原件状态。优先使用本版已登记的数据，核对缺口和变化再回到原件。脚本不会自动浏览网页、补付费报告或审批企业声明。
+
+| 这一页要查什么 | 动作 | 遇到冲突怎么办 |
+| --- | --- | --- |
+| C 分给谁 | 核对最终 URL、主词、采购任务、主辅词、指定模块、改前原文和邻页。看合并后的实际承接页 | 同一购买任务已归别页就指向它。若主词或页型不对，带证据退回架构 |
+| 01 当地叫法 | 按本页产品和本地词号回查原词、同义表达、规格与采购修饰。需要时加 `--library-term` 定向查漏 | 缺量保留未知。新增表达须符合本页任务与原有归属，排除词不复活 |
+| 02 选可比页 | 先按国家、产品、厂商或经销商角色，再筛相同页型。阅读实际落地页标题、分区、参数、询价方式 | 经销商称谓和厂家身份各核实。不同角色可作表达线索，不能直接借用对方承诺 |
+| 03 查同一网址的词 | 读这些具体竞争页面的自然排名词与位置。换一批样本时逐条传 `--peer-url`，按需要用 `--ranking-date` 固定时间 | 逐项分为本页已覆盖、本页补写、其他页、暂缓、排除。网址不匹配就查原表，不拿整个域名的词来填 |
+| 04 看整页范围 | 同域、同国家库、同范围日期和完整网址核对整页自然流量、排名词数，判断是否漏了一个重要购买问题 | 优先复查重要页面。缺 04 只标未知。整页估算不分摊到词，不作订单或本厂能力依据 |
+
+课堂示例中，A01 的 `Minibagger für Händler` 是译后原文。C01 主词 `Minibagger`，B01 任务是经销商选型。03 同行甲的类目还排 `Minibagger Hersteller`，本厂生产证明成立时可拟 Title `Minibagger vom Hersteller`，渠道成立时 H1 可用 `Minibagger für Fachhändler`。证据不足就去掉相应承诺。首屏讲供货对象，选型区说明重量口径，链接到 C02 的真实配置和 C03 的询价。C02 不再争类目词，核对型号、工作重量与运输重量。纯销售企业排除租赁。上述为模拟。
+
+给学员逐页交原文、证据、保留或修改理由、目标语稿和实际字段。覆盖 Title、描述、主 H1、首屏、章节、选型表、内链和询价。用 `check-plan` 对照本页输入，按授权写入后 `compare` 独立回读。若出现词归属变动，先回到架构更新选择、差异和简报。标题的语言及简洁性参考 [Google 标题说明](https://developers.google.com/search/docs/appearance/title-link)。
+
+从 A 的可编辑原文和当前预览出发，先核已采用的 C。在目标站根目录运行 `python3 "<On-page>/scripts/onpage.py" site-queue --project-root . --fusion C-差异.json --out SEO-本轮`。差异报告由网站架构 Skill 的 `fusion.py` 从该站 A、B 和采用版 C 生成。多站点项目另加市场、语言和模式。沿用旧版单页流程的站点无需补造新报告。
+
+- 对照 `site-queue.csv` 和 `fusion-scope.json`，核对采用版本、页号、网址、实际记录和 SEO 选择。报告仅提供复用线索，不证明目标已写入或已发布。临时站域和正式域应有独立映射。报告过期就先重新生成，不能绕回草案。
+- `keep` 可在已核可读的目标页直接优化。`create` 与 `update` 先查本轮 Builder 保存回执，重开目标记录并核前台后再实施。未落地可按请求先交稿，不能按旧网址写入。合并、拆分时按 C 的承接页和模块重新分词，原网址的历史词量不搬给新页。
+- 原译文与当前人工修订都要读。逐项给出原文、当地查询证据、企业事实、建议稿与实际落点。已有准确答复可核对保留，分开记录译完、已核、已优化、实际发布与收件。
+
 
 1. 对照目标站项目与采用版的 country/market、language、页号、主词、辅助词和页面职责。保留原查询及变体，按自然语序写到有答案的位置。“Maße”和“Masse”分开审核。“1,7 t”保留数字、单位和原始字段，不能自行改成运输重量。无搜索量的产品事实仍可服务选型。
 2. 德语示例以 Minibagger 为品类。有本企业可公开的生产商证明才能使用 Hersteller。Title 可用 `Minibagger vom Hersteller | Marke`，H1 可用 `Minibagger für Fachhändler`，后者需另有经销供货依据。按钮 `Angebot anfordern`。把每种使用过的采购身份逐条连回 claim_id 和 source_ref。

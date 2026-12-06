@@ -29,7 +29,7 @@ from onpage_research import check_architecture_target, reconcile_inventory, vali
 from page_alignment import brief_addendum, check_answers
 from page_copy import DESIGN_COLUMNS, PLACEMENT_DETAIL, PageCopy
 
-VERSION = "2.13.0"
+VERSION = "2.15.0"
 PLANNING_COLUMNS = ["keyword_id", "planned_page_id", "group_ids", "group_labels", "planned_role"]
 HEADING_TAGS = {f"h{level}" for level in range(1, 7)}
 TEXT_BREAK_TAGS = HEADING_TAGS | {
@@ -1021,6 +1021,8 @@ def main() -> int:
     compare.add_argument("--local-simulation", action="store_true", help="Read blocked copy only in a supplied local simulation; public-use state is unchanged")
     architecture = commands.add_parser("architecture-page", help="Read one page and its keyword assignments from an architecture delivery")
     queue = commands.add_parser("site-queue", help="Enumerate the selected workbench for whole-site On-page SEO")
+    for command in (queue, architecture):
+        command.add_argument("--fusion", type=Path, help="Validate an adopted target-site A/B/C difference report")
     queue.add_argument("--site-inventory", type=Path, help="Join the public WordPress page inventory to the workbench by actual URL")
     queue.add_argument("--site-url", help="Select the registered site on a multi-site project")
     for command in (queue, architecture):
@@ -1080,11 +1082,17 @@ def main() -> int:
                 if args.site_url and scope["site_url"] and url_key(args.site_url) != url_key(scope["site_url"]):
                     raise ValueError("The selected site URL differs from the site in the workbench")
                 jobs, selection_summary = select_jobs(jobs, selection)
+                fusion = None
+                if args.fusion:
+                    from fusion_scope import checked_scope
+                    fusion = checked_scope(args.fusion, registered, selection, jobs)
                 with output_dir(args.out) as destination:
+                    if fusion is not None:
+                        write_json(destination / "fusion-scope.json", fusion)
                     csv_file(destination / "site-queue.csv", jobs, QUEUE_COLUMNS)
                     inputs = [digest(source_folder / name) for name in ("architecture-plan.json", "pages.csv", "content-plan.csv")
                               if (source_folder / name).is_file()]
-                    for source_file in (args.site_inventory, handoff_file(source_folder)):
+                    for source_file in (args.site_inventory, args.fusion, handoff_file(source_folder)):
                         if source_file:
                             inputs.append(digest(source_file))
                     write_json(destination / "run.json", {"version": VERSION, "command": "site-queue", "project": scope,
@@ -1097,6 +1105,9 @@ def main() -> int:
                                       market=args.market, language=args.language, ranking_files=args.rankings,
                                       peer_urls=args.peer_url, library_terms=args.library_term, ranking_date=args.ranking_date,
                                       registered=registered, allow_unplanned=args.allow_unplanned, workbench=selection)
+                if args.fusion:
+                    from fusion_scope import checked_page
+                    page_note["fusion"] = checked_page(args.fusion, registered, selection, obj(page_note["page"]))
                 with output_dir(args.out) as destination:
                     write_json(destination / "architecture-page.json", page_note)
         elif args.command == "inspect":
