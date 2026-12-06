@@ -80,6 +80,12 @@ python3 "<On-page>/scripts/onpage.py" site-queue --project-root . --fusion C-差
 python3 "<On-page>/scripts/onpage.py" architecture-page --project-root . --fusion C-差异.json --page-id C01 --out SEO-本轮/C01
 ```
 
+读单页的 `keyword_inventory.candidates` 时先看 `planning_restrictions`。`exclude` 给学员写「已排除」，例如只售不租的企业排除 `Minibagger mieten`。`defer` 写「暂缓」，列出缺少的依据。两者保留原行、原因并进入 `review`，不推断另有承接页，不直接放回正文。仅当原工作台确有其他归属时才说「分给其他页面」。边界有误先交回网站架构。
+
+先用 `fusion-scope.json` 向用户分组。`draft_only` 是已排 SEO 但结构尚无同版回执的页，先备稿，待 Builder 从目标环境核实并记录。`check_existing` 是结构未动的原译页，查目标后台原记录。`check_rebuilt` 有本版结构回执，再对照回执打开实际页面，核记录、字段和询盘落点。`waiting_for_selection` 是尚缺承接页或建页选择的需求，交回架构。任何 `issue` 优先处理。以上分组都不证明已完成实际操作。`source_hashes_checked` 为假时是旧报告，人工核文件或由架构重新生成。报告中 A、B 或对照表的摘要变化，先查哪些页面的需求或归属变了。
+
+例如 C01 原记录需新增比较区，没取得本版回执时先不保存优化。C02 沿用原型号页且已排 SEO，直接查原记录。C03 为必要询盘页且未排 SEO，只测试可达性。一个页面的阻塞不阻断其他可处理页面。
+
 前者生成 `site-queue.csv` 和 `fusion-scope.json`。后者在 `architecture-page.json` 的 `fusion.page` 带出本页复用记录、B 需求与依据，`page` 与 `keyword_decisions` 提供最终页和逐词去向，`project_context` 中有可取得的模块、可比页面、整页流量和原件状态。优先使用本版已登记的数据，核对缺口和变化再回到原件。脚本不会自动浏览网页、补付费报告或审批企业声明。
 
 | 这一页要查什么 | 动作 | 遇到冲突怎么办 |

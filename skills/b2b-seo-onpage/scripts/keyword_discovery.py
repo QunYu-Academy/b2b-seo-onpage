@@ -100,7 +100,8 @@ def page_inventory(page: dict[str, str], decisions: list[dict[str, str]], demand
                 register_owner(row, state)
     for row in demand.decisions:
         if row["page_id"] != page["id"]:
-            register_owner(row, "elsewhere")
+            state = row.get("disposition", "")
+            register_owner(row, state if state in {"exclude", "defer"} else "elsewhere")
 
     seeds = list(dict.fromkeys(query_key(t) for t in library_terms if t.strip()))
     if any(not t.strip() for t in library_terms):
@@ -179,14 +180,16 @@ def page_inventory(page: dict[str, str], decisions: list[dict[str, str]], demand
         for kid in sorted(candidate_ids):
             other.extend({**r, "ownership": "conflict"} for r in owners_by_id.get(kid, []) if query_key(r["keyword"]) != key)
         states = {r["ownership"] for r in other}
-        if key in protected or "conflict" in states or (key in owned and "elsewhere" in states):
+        restrictions = {r.get("disposition", "") for r in [*other, *evidence_groups.get("planning", [])]}
+        restrictions.intersection_update({"exclude", "defer"})
+        if restrictions or key in protected or "conflict" in states or (key in owned and "elsewhere" in states):
             ownership = "review"
         elif key in owned:
             ownership = "this_page"
         else:
             ownership = "other_page" if "elsewhere" in states else "unassigned"
         entries.append({"keyword": display[key], "assigned": key in owned, "ownership": ownership,
-                        "owner_rows": other, **evidence_groups})
+                        "planning_restrictions": sorted(restrictions), "owner_rows": other, **evidence_groups})
     return {"page_id": page["id"], "page_url": page.get("url", ""), "market": market, "language": language,
             "ranking_files_rows_read": counts, "peer_url_matches": hits, "unresolved_ranking_rows": unresolved,
             "library_terms": seeds, "ranking_date": ranking_date, "candidates": entries}

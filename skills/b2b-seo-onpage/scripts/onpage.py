@@ -29,7 +29,7 @@ from onpage_research import check_architecture_target, reconcile_inventory, vali
 from page_alignment import brief_addendum, check_answers
 from page_copy import DESIGN_COLUMNS, PLACEMENT_DETAIL, PageCopy
 
-VERSION = "2.15.0"
+VERSION = "2.16.0"
 PLANNING_COLUMNS = ["keyword_id", "planned_page_id", "group_ids", "group_labels", "planned_role"]
 HEADING_TAGS = {f"h{level}" for level in range(1, 7)}
 TEXT_BREAK_TAGS = HEADING_TAGS | {

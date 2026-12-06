@@ -1,8 +1,10 @@
 # 外贸 B2B On-page SEO Skill
 
-群鱼学院 · `v2.15.0` · `$b2b-seo-onpage`
+群鱼学院 · `v2.16.0` · `$b2b-seo-onpage`
 
 把已经分给某页的采购关键词，落实到搜索标题、首屏和各节内容。适合产品集合页、型号详情页、工厂首页、能力页和应用方案页。你可以只改一个标题，也可以按工作台安排整页或整站优化。
+
+在独立小语种项目里按采用版排期分批操作。需要改结构却没有本版回执的页先备稿，保留页查原记录，已重构页查变更和前后台。来源、勾选或归属有变时先回架构复核。英文站单页和普通整站流程沿用原入口。
 
 ## 安装到 Codex
 
@@ -10,11 +12,11 @@
 
 ```text
 请用 $skill-installer 安装群鱼学院的外贸 B2B On-page SEO Skill。
-https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.15.0/skills/b2b-seo-onpage
-请核对版本是 2.15.0，安装完成后告诉我如何调用。此次只安装。
+https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.16.0/skills/b2b-seo-onpage
+请核对版本是 2.16.0，安装完成后告诉我如何调用。此次只安装。
 ```
 
-离线安装时，下载并解压 ZIP，把整个 `b2b-seo-onpage` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-onpage` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.15.0/b2b-seo-onpage-2.15.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.15.0/b2b-seo-onpage-2.15.0.zip.sha256)
+离线安装时，下载并解压 ZIP，把整个 `b2b-seo-onpage` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-onpage` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.16.0/b2b-seo-onpage-2.16.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.16.0/b2b-seo-onpage-2.16.0.zip.sha256)
 
 本 Skill 可独立安装。处理脚本使用 Python 3.11 或更新版本的标准库。搜索和竞品实访可使用当前环境中获准访问的浏览器及已有数据；实际保存 WordPress 内容时，使用该站自己的 WordPress Builder Harness 和相应编辑权限。
 
@@ -37,7 +39,7 @@ Codex 先在 `site-queue`、再在逐页 `architecture-page` 命令上使用同�
 
 | 什么情况下 | 给 Codex 什么 |
 | --- | --- |
-| 已有网站架构工作台 | 打开该网站项目，提供工作台链接或页号。想优化整站时，在工作台勾选「做 SEO」 |
+| 已有网站架构工作台 | 打开该网站项目，提供工作台链接或页号。想优化整站时，在工作台勾选「安排优化」 |
 | 已有关键词和页面规划表 | 提供当前 URL 或草稿、页面规划、关键词分组、行业词库及原始排名或 Top Pages 数据 |
 | 先试做一页 | 提供目标 URL 或草稿、已定主词、国家或地区、语言，以及可确认的企业和产品资料 |
 | 优化已上线的页面 | 如有 Google Search Console 数据，附同一 URL 的查询导出，方便复查已带来展现的采购用语 |
@@ -67,7 +69,7 @@ Codex 先在 `site-queue`、再在逐页 `architecture-page` 命令上使用同�
 按工作台实施时，写清目标环境和范围。以下示例授权更新本地 WordPress。
 
 ```text
-用 $b2b-seo-onpage 优化【工作台地址】里勾选「做 SEO」的页面。
+用 $b2b-seo-onpage 优化【工作台地址】里勾选「安排优化」的页面。
 用此站已绑定的 WordPress Builder Harness，把核准内容保存到【本地站点地址】。
 请逐页重开后台记录，回读实际前台的 Title、H1 和改后的段落。
 把原句、改后内容、实际编辑位置和对应回执交给我，并更新同一版工作台。
