@@ -1,6 +1,6 @@
 # 外贸 B2B On-page SEO Skill
 
-群鱼学院 · `v2.13.0` · `$b2b-seo-onpage`
+群鱼学院 · `v2.14.0` · `$b2b-seo-onpage`
 
 把已经分给某页的采购关键词，落实到搜索标题、首屏和各节内容。适合产品集合页、型号详情页、工厂首页、能力页和应用方案页。你可以只改一个标题，也可以按工作台安排整页或整站优化。
 
@@ -10,13 +10,25 @@
 
 ```text
 请用 $skill-installer 安装群鱼学院的外贸 B2B On-page SEO Skill。
-https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.13.0/skills/b2b-seo-onpage
-请核对版本是 2.13.0，安装完成后告诉我如何调用。此次只安装。
+https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.14.0/skills/b2b-seo-onpage
+请核对版本是 2.14.0，安装完成后告诉我如何调用。此次只安装。
 ```
 
-离线安装时，下载并解压 ZIP，把整个 `b2b-seo-onpage` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-onpage` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.13.0/b2b-seo-onpage-2.13.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.13.0/b2b-seo-onpage-2.13.0.zip.sha256)
+离线安装时，下载并解压 ZIP，把整个 `b2b-seo-onpage` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-onpage` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.14.0/b2b-seo-onpage-2.14.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-onpage/releases/download/v2.14.0/b2b-seo-onpage-2.14.0.zip.sha256)
 
 本 Skill 可独立安装。处理脚本使用 Python 3.11 或更新版本的标准库。搜索和竞品实访可使用当前环境中获准访问的浏览器及已有数据；实际保存 WordPress 内容时，使用该站自己的 WordPress Builder Harness 和相应编辑权限。
+
+已安装旧版时，先让 Codex 核对安装位置与本机改动，备份后再升级。
+
+## 做独立小语种站时
+
+先完成英文站。用[小语种市场与建站规划](https://github.com/QunYu-Academy/b2b-seo-local-market)在独立目标站项目里核对当地四类原表和已采用的工作台，再交给本 Skill。英文页用于核对产品事实。请检查目标站地址，按该站勾选的「做 SEO」逐页优化标题、正文和询盘提示。德语 `Maße` 和 `Masse` 分开处理，连写的采购词也要有企业资料支持。
+
+```text
+用 $b2b-seo-onpage 读取当前德国站已采用的工作台，只处理勾选「做 SEO」的页面。
+先列出目标网址和页号，用德国原词和供货证据写德语稿，另附中文审阅说明。
+本轮只交稿，保留英文站原样。
+```
 
 ## 开始前准备什么
 
@@ -65,7 +77,7 @@ https://github.com/QunYu-Academy/b2b-seo-onpage/tree/v2.13.0/skills/b2b-seo-onpa
 3. 用正文回答标题里的承诺。比如企业所有软壳工装都可在胸口或袖部绣标，标题可写 `Custom Softshell Work Jackets with Embroidered Logos`，小节交代绣标位置、报价所需图稿和分尺码数量。如果只有某个型号支持，就把条件放到该型号的内容中。
 4. 逐页核对标题、原有准确段落和新稿。词库查不到组合搜索量时，指标保留为空，仍可用实际交易方式与同行页面判断表达是否合适。[采购词在页面中的放法](skills/b2b-seo-onpage/references/query-placement.md)
 
-v2.13.0 会读取工作台已确认的合并词与目标小节。例如「3 吨挖掘机」独立页暂缓，当时已确认转入「小型挖掘机」页机型对比小节的词会跟到该节。随后新增的词随下一次页面决定处理。已有正文准确回答企业补充的需求时，可以用实际原句登记「已核对」。[工作台版本与进度](skills/b2b-seo-onpage/references/workbench-progress.md)
+本 Skill 会读取工作台已确认的合并词与目标小节。例如「3 吨挖掘机」独立页暂缓，当时已确认转入「小型挖掘机」页机型对比小节的词会跟到该节。随后新增的词随下一次页面决定处理。已有正文准确回答企业补充的需求时，可以用实际原句登记「已核对」。[工作台版本与进度](skills/b2b-seo-onpage/references/workbench-progress.md)
 
 ## 交付与验收
 

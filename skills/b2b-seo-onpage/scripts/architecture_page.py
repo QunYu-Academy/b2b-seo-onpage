@@ -40,7 +40,7 @@ def rows(path: Path, required: set[str], *, coordinate: str = "source") -> Itera
 
 
 def query_key(value: str) -> str:
-    return " ".join(normalize("NFC", value).casefold().split())
+    return " ".join(normalize("NFC", value).lower().split())
 
 
 def in_plan_scope(row: dict[str, str], market: str | None, language: str | None) -> bool:

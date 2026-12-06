@@ -31,7 +31,7 @@ def page_role(value: object) -> str:
 
 
 def normalized(text: str) -> str:
-    return re.sub(r"[\s\-‐‑–—]+", " ", normalize("NFKC", text).casefold()).strip()
+    return re.sub(r"[\s\-‐‑–—]+", " ", normalize("NFKC", text).lower()).strip()
 
 
 def spans(phrase: str, text: str) -> list[tuple[int, int]]:
@@ -73,7 +73,21 @@ def audit(plan: dict[str, object], blocks: list[Block], architecture: dict[str, 
                 and isinstance(claim.get("source_ref"), str) and str(claim["source_ref"]).strip()):
             supported[phrase] = cid
     terms = list(dict.fromkeys([*COMMON, *(str(t.get("phrase", "")) for t in declared)]))
+    german = re.split("[-_]", str(plan.get("language", "")).lower())[0] == "de"
+    compounds: set[tuple[str, str]] = set()
+    for item in declared:
+        base = str(item.get("compound_category", "")).strip()
+        suffix = str(item.get("phrase", "")).strip()
+        if (german and base in categories and base.isalpha() and suffix.isalpha()
+                and normalized(suffix) not in {"customer", "customers", "客户"}):
+            compounds.add((base, suffix))
+
+    def joined(clean: str) -> list[tuple[str, str, int, int, int]]:
+        return [(base, suffix, a, a + len(normalized(base)), b)
+                for base, suffix in sorted(compounds) for a, b in buy_spans(base + suffix, clean)]
+
     primary_terms = [t for t in terms if buy_spans(t, normalized(primary))]
+    primary_terms.extend(s for _, s, *_ in joined(normalized(primary)) if s not in primary_terms)
     issues: list[str] = []
     if len({r for r in roles if r != "unknown"}) > 1:
         issues.append("页面规划与改稿声明的页型不同，须核对目标记录。")
@@ -87,11 +101,17 @@ def audit(plan: dict[str, object], blocks: list[Block], architecture: dict[str, 
             clean = normalized(text)
             cats = [c for c in categories if spans(c, clean)]
             found = {t: buy_spans(t, clean) for t in terms}
+            category_spans = [pair for c in cats for pair in spans(c, clean)]
+            for base, suffix, start, split, end in joined(clean):
+                if base not in cats:
+                    cats.append(base)
+                category_spans.append((start, split))
+                found.setdefault(suffix, []).append((split, end))
             proof = {t: cid for t, cid in supported.items() if found.get(t)}
             backed = [pos for t in proof for pos in found[t]]
             unbacked = [t for t, positions in found.items() if any(
                 not any(x <= a and b <= y for x, y in backed) for a, b in positions)]
-            separate = any(b <= x or y <= a for c in cats for a, b in spans(c, clean) for x, y in backed)
+            separate = any(b <= x or y <= a for a, b in category_spans for x, y in backed)
             reasons = []
             if len(matches) != 1:
                 reasons.append("需要核到唯一的最终文本")

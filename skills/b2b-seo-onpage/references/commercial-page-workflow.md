@@ -65,3 +65,11 @@ python3 onpage.py compare --plan plan.json --after after/page-evidence.json \
 用户已指定项目、环境和实施范围时，在同一次任务继续调用该站的 `wordpress-builder`。Content 更新对应记录的 SEO 插件字段、H1 源字段、ACF 或正文并重新打开。新增单页内容优先使用已有模块，确有模板或字段绑定缺口再由 Design 处理。Delivery 读取同一环境的实际 URL，保存新的快照，再核标题、正文、原有产品和询价入口。按站点已有的写入授权推进整批，记录冲突、缺证和失败的具体页，继续完成可处理的页。[WordPress 实施流程](wordpress-harness-handoff.md)
 
 正式工作台用[共享写回流程](workbench-progress.md)记录对应版本和页面的实际结果，包括现有正文已核对、改稿已保存，以及发布后已回读。把每页的实际结果也写回本轮 `site-queue.csv`。`progress` 使用 `drafted`、`saved`、`verified` 或 `blocked`；`cms_record` 记录对象类型和 ID，后两列分别引用后台及前台回读。只有同一版本已保存并在目标环境读回，才标记 `verified`。线上首次建页按用户授权的范围处理。规划了但站上尚无记录且只授权优化现有页时，交出可用稿并记明原因。重试从已有队列继续，先检查原记录和上次回执，避免重复建页或覆盖刚发生的编辑。
+
+<a id="local-market"></a>
+## 目标语商业页
+
+1. 对照目标站项目与采用版的 country/market、language、页号、主词、辅助词和页面职责。保留原查询及变体，按自然语序写到有答案的位置。“Maße”和“Masse”分开审核。“1,7 t”保留数字、单位和原始字段，不能自行改成运输重量。无搜索量的产品事实仍可服务选型。
+2. 德语示例以 Minibagger 为品类。有本企业可公开的生产商证明才能使用 Hersteller。Title 可用 `Minibagger vom Hersteller | Marke`，H1 可用 `Minibagger für Fachhändler`，后者需另有经销供货依据。按钮 `Angebot anfordern`。把每种使用过的采购身份逐条连回 claim_id 和 source_ref。
+3. 在 `language=de`、`de-DE` 等德语计划中，经审阅确认的连写词可在已有 `commercial_headings.modifiers` 中放 `{"phrase":"Hersteller","kind":"supplier_role","compound_category":"Minibagger","claim_id":"factory"}`，并在 `category_terms` 声明 Minibagger。只识别完整连写词 Minibaggerhersteller。没有声明、来源、公开许可或词界时保留待复核。复杂屈折、连字符和其他语言用实际出现的短语和独立证据，不拆任意子串。
+4. 核对目标语 CMS 字段、实际标题和唯一主 H1，再逐一查看桌面与移动导航、表单提示、附件和邮件。页面发布与表单收件分别给证据。多个项目内容相似时，回执必须来自当前目标。

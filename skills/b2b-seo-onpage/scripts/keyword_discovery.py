@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from demand_handoff import Demand
-from architecture_page import in_plan_scope, map_owner, query_key, rows, table_reader, url_key
+from architecture_page import map_owner, query_key, rows, table_reader, url_key
 
 
 def ranking_url(value: str) -> tuple[str, str, int | None, str, str]:

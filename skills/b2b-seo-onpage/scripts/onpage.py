@@ -20,7 +20,7 @@ from xml.sax.saxutils import escape
 from zipfile import ZIP_DEFLATED, ZipFile
 from urllib.parse import urljoin, urlsplit
 
-from architecture_page import read_page
+from architecture_page import query_key, read_page
 from project_sources import delivery_folder, url_key
 from workbench_bridge import handoff_file, locate, read_selection, select_jobs, shared_cli, sync, verify_demand
 from commercial_headings import audit as audit_headings, compare_reviewed, coverage_sheet
@@ -526,7 +526,7 @@ def placement_rows(plan: dict[str, object], page: PageCopy, changes: list[dict[s
         raise ValueError("Invalid focus.scope")
     primary = string(focus["primary_keyword"])
     secondary = texts(focus.get("secondary_keywords", []))
-    terms = [compact(t).casefold() for t in [primary, *secondary]]
+    terms = [query_key(t) for t in [primary, *secondary]]
     if len(terms) != len(set(terms)):
         raise ValueError("Primary/secondary keywords must be distinct")
     for optional in ("architecture_ref", "selection_ref", "grouping_ref", "library_ref"):
@@ -541,7 +541,7 @@ def placement_rows(plan: dict[str, object], page: PageCopy, changes: list[dict[s
         if role not in {"primary", "secondary"}:
             raise ValueError("Placement role must be primary or secondary")
         allowed = [primary] if role == "primary" else secondary
-        if compact(keyword).casefold() not in {compact(t).casefold() for t in allowed}:
+        if query_key(keyword) not in {query_key(t) for t in allowed}:
             raise ValueError("Placement keyword/role is not in the confirmed focus")
         location, reason = string(row.get("location")), string(row.get("reason"))
         if location not in CHANGE_FIELDS - {"schema", "other"} | {"intro", "not_used"}:
@@ -560,7 +560,7 @@ def placement_rows(plan: dict[str, object], page: PageCopy, changes: list[dict[s
             string(expression)
             if bool(change_id) == bool(source_ref):
                 raise ValueError("Placement needs exactly one change_id or source_ref")
-        decision = decisions.get(compact(keyword).casefold(), {})
+        decision = decisions.get(query_key(keyword), {})
         targets = set(decision.get("module_ids", "").split(" | ")) - {""}
         detail = page.placement(row, "body" if location == "intro" else location, expression, change_id,
                                 targets, decision.get("answer_kind", ""))
@@ -570,7 +570,7 @@ def placement_rows(plan: dict[str, object], page: PageCopy, changes: list[dict[s
     if focus["scope"] == "full_page" and not any(r["role"] == "primary" for r in result):
         raise ValueError("Full-page focus needs a primary placement or an explained not_used record")
     if focus["scope"] == "full_page":
-        covered = {compact(row["keyword"]).casefold() for row in result}
+        covered = {query_key(row["keyword"]) for row in result}
         if any(term not in covered for term in terms):
             raise ValueError("Full-page focus needs placement or explained not_used for every selected secondary keyword")
     return result
@@ -707,7 +707,7 @@ def check_plan(evidence_path: Path, plan_path: Path, out: Path, architecture_pat
     page = PageCopy(evidence, rows if project_copy else [], brief, obj(snapshot.get("page_design", {})),
                     {cid: public_claim(claim) for cid, claim in claims.items()})
     page.prepare_placements([obj(p) for p in arr(plan.get("keyword_placement", []))])
-    decisions = {compact(r["keyword"]).casefold(): r for r in research.keywords} if research else {}
+    decisions = {query_key(r["keyword"]): r for r in research.keywords} if research else {}
     placements = placement_rows(plan, page, rows, decisions)
     alignment = check_answers(snapshot, plan, evidence, page, placements)
     design_rows = page.design_coverage(placements)
@@ -802,10 +802,10 @@ def check_plan(evidence_path: Path, plan_path: Path, out: Path, architecture_pat
         plan_table("page-changes.csv", rows, CHANGE_COLUMNS)
         if "focus" in plan:
             write_json(destination / "page-focus.json", plan["focus"])
-            decisions = {compact(row["keyword"]).casefold(): row for row in research.keywords} if research is not None else {}
+            decisions = {query_key(row["keyword"]): row for row in research.keywords} if research is not None else {}
             placement_export: list[dict[str, str]] = []
             for item in placements:
-                decision = decisions.get(compact(item["keyword"]).casefold(), {})
+                decision = decisions.get(query_key(item["keyword"]), {})
                 planning = {key: decision.get(key, "") for key in PLANNING_COLUMNS}
                 placement_export.append({**item, **planning, "selection_evidence": decision.get("evidence_refs", "")})
             plan_table("keyword-placement.csv", placement_export,

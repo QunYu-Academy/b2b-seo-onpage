@@ -36,7 +36,7 @@ def strings(value: object) -> list[str]:
 
 
 def term(value: str) -> str:
-    return " ".join(value.split()).casefold()
+    return query_key(value)
 
 
 def url(value: object) -> str:
