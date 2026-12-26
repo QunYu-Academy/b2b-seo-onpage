@@ -22,6 +22,8 @@ from urllib.parse import urljoin, urlsplit
 
 from architecture_page import query_key, read_page
 from project_sources import delivery_folder, url_key
+from local_check import registration
+from seo_project import project_for
 from workbench_bridge import handoff_file, locate, read_selection, select_jobs, shared_cli, sync, verify_demand
 from commercial_headings import audit as audit_headings, compare_reviewed, coverage_sheet
 from site_queue import COLUMNS as QUEUE_COLUMNS, site_queue
@@ -29,7 +31,7 @@ from onpage_research import check_architecture_target, reconcile_inventory, vali
 from page_alignment import brief_addendum, check_answers
 from page_copy import DESIGN_COLUMNS, PLACEMENT_DETAIL, PageCopy
 
-VERSION = "2.16.0"
+VERSION = "2.17.0"
 PLANNING_COLUMNS = ["keyword_id", "planned_page_id", "group_ids", "group_labels", "planned_role"]
 HEADING_TAGS = {f"h{level}" for level in range(1, 7)}
 TEXT_BREAK_TAGS = HEADING_TAGS | {
@@ -1023,6 +1025,8 @@ def main() -> int:
     queue = commands.add_parser("site-queue", help="Enumerate the selected workbench for whole-site On-page SEO")
     for command in (queue, architecture):
         command.add_argument("--fusion", type=Path, help="Validate an adopted target-site A/B/C difference report")
+    queue.add_argument("--new-only", action="store_true",
+                       help="Limit a verified --fusion selection to newly created target pages, excluding rebuilt records")
     queue.add_argument("--site-inventory", type=Path, help="Join the public WordPress page inventory to the workbench by actual URL")
     queue.add_argument("--site-url", help="Select the registered site on a multi-site project")
     for command in (queue, architecture):
@@ -1067,6 +1071,12 @@ def main() -> int:
             if args.source and args.mode:
                 raise ValueError("--mode selects a registered workbench; use it without --source")
             target = args.url if args.command == "architecture-page" else args.site_url
+            if args.command == "site-queue" and args.new_only and not args.fusion:
+                raise ValueError("仅新增页需要 --fusion 和本版差异报告，先区分新增页与调整过的译页。")
+            root = args.project_root or project_for(Path.cwd()) or Path.cwd()
+            if not args.fusion and not args.source and registration(root.resolve()):
+                raise ValueError("独立目标站请用 --fusion 指定已采用工作台的差异报告。尚未生成时，先用 local_check.py "
+                                 "核对当地四类资料，再由网站架构 Skill 对照已译站与当地需求。只做文本审阅可用 inspect。")
             writer = shared_cli(args.architecture_skill)
             source_folder, registered = locate(args.source, args.project_root, target, args.market, args.language, args.mode, writer)
             selection = read_selection(source_folder, writer)
@@ -1085,7 +1095,13 @@ def main() -> int:
                 fusion = None
                 if args.fusion:
                     from fusion_scope import checked_scope
-                    fusion = checked_scope(args.fusion, registered, selection, jobs)
+                    from workbench_bridge import records
+                    fusion = checked_scope(args.fusion, registered, selection, jobs, new_only=args.new_only)
+                    if args.new_only:
+                        active = {p["id"] for p in records(fusion, "pages")}
+                        selection_summary["excluded_existing"] = [j["page_id"] for j in jobs if j["page_id"] not in active]
+                        selection_summary["scope"] = "new_only"
+                        jobs = [j for j in jobs if j["page_id"] in active]
                 with output_dir(args.out) as destination:
                     if fusion is not None:
                         write_json(destination / "fusion-scope.json", fusion)

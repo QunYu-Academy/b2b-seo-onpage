@@ -278,6 +278,8 @@ def sync(note: Path, plan_path: Path, folder: Path, cli: Path, *, after: Path | 
     workbench = delivery_folder(Path(str(pinned["workbench"])))
     selection = read_selection(workbench, cli)
     verify_demand(architecture, selection)
+    from fusion_scope import verify_for_sync
+    verify_for_sync(architecture, workbench, selection)
     owner = obj(obj(selection.get("pages", {})).get(pid, {}))
     planned = obj(architecture.get("page", {}))
     if (planned.get("id") != pid or planned.get("url") != owner.get("url")

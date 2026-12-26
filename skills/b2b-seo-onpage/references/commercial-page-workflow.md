@@ -67,6 +67,17 @@ python3 onpage.py compare --plan plan.json --after after/page-evidence.json \
 正式工作台用[共享写回流程](workbench-progress.md)记录对应版本和页面的实际结果，包括现有正文已核对、改稿已保存，以及发布后已回读。把每页的实际结果也写回本轮 `site-queue.csv`。`progress` 使用 `drafted`、`saved`、`verified` 或 `blocked`；`cms_record` 记录对象类型和 ID，后两列分别引用后台及前台回读。只有同一版本已保存并在目标环境读回，才标记 `verified`。线上首次建页按用户授权的范围处理。规划了但站上尚无记录且只授权优化现有页时，交出可用稿并记明原因。重试从已有队列继续，先检查原记录和上次回执，避免重复建页或覆盖刚发生的编辑。
 
 <a id="local-market"></a>
+## 目标语站接续与新增页范围
+
+先按[独立目标站的补数与接续方法](local-market-intake.md)核对进度。缺当地工作台先定位未完成的环节。已登记独立项目的工作台交接使用 `--project-root` 和 `--fusion`。如只是读用户提供的文本，可单独用 `inspect`。
+
+同版全站任务与仅新增页任务二选一。仅新增页运行下面的命令。它会先验证采用版全部 SEO 选择，再按 `create` 筛选，原记录上改过结构的 `update` 以及 `keep` 都留在本轮之外。结果为空时说明没有符合条件的新增页，不自动扩大范围。只做某一页可按用户指定页号另行读取。
+
+```sh
+python3 "<On-page>/scripts/onpage.py" site-queue --project-root . --fusion C-差异.json --new-only --out SEO-仅新增
+```
+
+例如德国 CNC 站保留了铝件页、调整了车削页、又新增五轴加工页。仅新增页任务只处理五轴加工页。按 `site-queue.csv` 选出的页号继续用同一报告读取 `architecture-page`。无本版建页回执时先写草稿。回执齐备后重取页面和审阅材料。交回进度前再次校验同版差异、项目、来源和回执，已变则重读。
 
 ## 目标语商业页
 
